@@ -30,6 +30,10 @@ circle{fill:#f0e5c8;opacity:.18}
 .ready .name,.ready .tag{opacity:1;translate:0 -50%}
 @media(max-width:700px){.name,.tag{font-size:16px;top:72px;translate:0 10px}.ready .name,.ready .tag{translate:0 0}}
 @media(prefers-reduced-motion:reduce){.loader,.t,circle{transition:none}}
+.line{font-family:"Instrument Serif",Georgia,serif;font-size:clamp(22px,2.3vw,34px);line-height:1.25;color:#f6ecd4;top:50%;left:clamp(20px,4vw,64px);width:clamp(220px,calc(50vw - 31vh - 4vw - 24px),400px);translate:0 calc(14px - 50%);transition-delay:1.1s;text-wrap:balance}
+.ready .line{opacity:1;translate:0 -50%}
+@media(max-aspect-ratio:6/5){.line{top:68px;left:20px;right:20px;width:auto;max-width:520px;margin-inline:auto;text-align:center;font-size:clamp(19px,5.4vw,32px);translate:0 14px}.ready .line{translate:0 0}}
+@media(prefers-reduced-motion:reduce){.line{transition:none}}
 </style>
 </head>
 <body>
@@ -37,7 +41,7 @@ circle{fill:#f0e5c8;opacity:.18}
 <canvas aria-label="A portrait made of twinkling stars" role="img"></canvas>
 <div class="loader"><svg viewBox="-110 -110 220 220"></svg><span class="count">000</span><span class="label">0 stars</span></div>
 <p class="t logo">Ansh.</p>
-<h1 class="t name">ANSH</h1>
+<h1 class="t line">It took <span class="n">147,329</span> beautiful stars to create someone as gorgeous as you, and I think the universe used every last one.&nbsp;❤️✨</h1>
 </main>
 <script>
 (async()=>{
@@ -45,6 +49,7 @@ const $=s=>document.querySelector(s),page=$('.page'),cv=$('canvas'),count=$('.co
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const svg=$('.loader svg'),label=$('.label'),ring=[...Array(96)].map((_,i)=>{const a=i/96*2*Math.PI-Math.PI/2,c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',92*Math.cos(a));c.setAttribute('cy',92*Math.sin(a));c.setAttribute('r',1.6);svg.appendChild(c);return c});
 const COUNT={sky:1500,scene:24000,big:26,body:120000,fine:1800,jewels:3},TOTAL=Object.values(COUNT).reduce((a,b)=>a+b);
+$('.line .n').textContent=TOTAL.toLocaleString('en-US');
 let real=0,shown=0,failed=false,full;const filled=new Promise(r=>full=r);
 const progress=p=>{real=p};
 const paint=p=>{count.textContent=String(Math.floor(p*100)).padStart(3,'0');label.textContent=Math.round(p*TOTAL).toLocaleString('en-US')+' stars';
@@ -123,9 +128,9 @@ void main(){vUv=aPos;vPos=uOff+aPos*uSize*uScale+uLook*7.;gl_Position=vec4(vPos.
 varying vec2 vUv,vPos;uniform sampler2D uPhoto;uniform vec2 uView,uLight;uniform float uA,uTime,uShine;
 void main(){vec3 c=texture2D(uPhoto,vUv).rgb;
  float edge=smoothstep(0.,.2,vUv.x)*smoothstep(0.,.2,1.-vUv.x)*smoothstep(0.,.08,vUv.y);
- float h=fract(sin(dot(floor(vUv*vec2(480.,640.)),vec2(12.9898,78.233)))*43758.5453);
+ vec2 g=vUv*vec2(240.,320.);float h=fract(sin(dot(floor(g),vec2(12.9898,78.233)))*43758.5453);vec2 q=fract(g)-.5;
  float L=dot(c,vec3(.3,.59,.11));
- c*=1.+smoothstep(.45,.85,L)*step(.8,h)*.5*sin(uTime*(1.+h*3.)+h*90.);
+ c*=1.+smoothstep(.45,.85,L)*step(.8,h)*exp(-dot(q,q)*22.)*.7*pow(.5+.5*sin(uTime*(1.+h*3.)+h*90.),4.);
  c+=(c*.35+.03)*exp(-dot(vPos-uLight,vPos-uLight)/(130.*130.));
  float band=(vPos.y-uView.y*.5+vPos.x*.4-uView.x*.2)/uView.y-uShine;c+=c*exp(-band*band*90.)*.6;
  float a=edge*uA;gl_FragColor=vec4(min(c,vec3(1.))*a,a);}`);
@@ -141,7 +146,7 @@ const corners=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,corners);gl.buffer
 let vw,vh,dpr,scale,off;
 const resize=()=>{vw=innerWidth;vh=innerHeight;dpr=Math.min(devicePixelRatio||1,2);cv.width=vw*dpr;cv.height=vh*dpr;gl.viewport(0,0,cv.width,cv.height);
  // her bounding box in the 966x1288 photo: x 345-835, y 545-1288
- scale=Math.min(vh*(vw<=700?.8:.94)/743,vw*.96/490);off=[vw/2-590*scale,vh-1288*scale]};
+ scale=Math.min(vh*(vw/vh<=1.2?.7:.94)/743,vw*.96/490);off=[vw/2-590*scale,vh-1288*scale]};
 addEventListener('resize',resize);resize();
 let aim=null,touch=0;const move=e=>{aim=[e.clientX,e.clientY];touch=0};
 addEventListener('pointermove',move);addEventListener('pointerdown',move);
